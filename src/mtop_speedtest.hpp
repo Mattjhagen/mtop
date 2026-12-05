@@ -142,11 +142,18 @@ namespace MtopSpeedtest {
         scroll_offset = std::max(0, scroll_offset + delta);
     }
 
-    inline const char* speed_color(double mbps) {
-        if (mbps >= 75.0) return "cpu_start";      // green
-        if (mbps >= 50.0) return "cpu_mid";        // light yellow
+    inline const char* download_color(double mbps) {
+        if (mbps >= 75.0) return "cpu_start";       // green
+        if (mbps >= 50.0) return "cpu_mid";         // light yellow
         if (mbps >= 25.0) return "available_start"; // orange
-        return "cpu_end";                          // red
+        return "cpu_end";                           // red
+    }
+
+    inline const char* upload_color(double mbps) {
+        if (mbps >= 20.0) return "cpu_start";        // green
+        if (mbps >= 10.0) return "available_start"; // orange
+        if (mbps >= 5.0) return "cpu_mid";          // light yellow
+        return "cpu_end";                            // red
     }
 
     inline string draw(int x, int y, int width) {
@@ -180,9 +187,9 @@ namespace MtopSpeedtest {
             const string ping = format(item.ping_ms, 1) + " ms";
             std::vector<std::pair<string, string>> parts = {
                 {time + "  ", "main_fg"},
-                {download, speed_color(item.download_mbps)},
+                {download, download_color(item.download_mbps)},
                 {"/", "main_fg"},
-                {upload, speed_color(item.upload_mbps)},
+                {upload, upload_color(item.upload_mbps)},
                 {"  " + ping, "main_fg"}
             };
             int remaining = std::max(0, width - 5);
