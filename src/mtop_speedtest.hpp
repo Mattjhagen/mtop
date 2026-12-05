@@ -143,9 +143,10 @@ namespace MtopSpeedtest {
     }
 
     inline const char* speed_color(double mbps) {
-        if (mbps >= 75.0) return "cpu_start";
-        if (mbps >= 50.0) return "cpu_mid";
-        return "cpu_end";
+        if (mbps >= 75.0) return "cpu_start";      // green
+        if (mbps >= 50.0) return "cpu_mid";        // light yellow
+        if (mbps >= 25.0) return "available_start"; // orange
+        return "cpu_end";                          // red
     }
 
     inline string draw(int x, int y, int width) {
