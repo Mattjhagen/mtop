@@ -1455,6 +1455,7 @@ namespace Net {
 }
 
 #include "mtop_ups.hpp"
+#include "mtop_speedtest.hpp"
 
 namespace Proc {
 	int width_p = 55, height_p = 68;
@@ -1948,7 +1949,10 @@ namespace Proc {
 			selected_name.clear();
 		}
 		redraw = false;
-		return out + MtopUps::draw(Proc::x, Proc::y + Proc::height, Proc::width) + Fx::reset;
+		const int panel_y = Proc::y + Proc::height;
+		const int left_width = Proc::width / 2;
+		return out + MtopUps::draw(Proc::x, panel_y, left_width)
+			+ MtopSpeedtest::draw(Proc::x + left_width, panel_y, Proc::width - left_width) + Fx::reset;
 	}
 
 }
@@ -2235,7 +2239,8 @@ namespace Draw {
 		#else
 			y = (cpu_bottom and Cpu::shown) ? 1 : Cpu::height + 1;
 		#endif
-			MtopUps::height = height >= 25 ? 10 : 0;
+			MtopUps::height = height >= 25 ? 13 : 0;
+			MtopSpeedtest::height = MtopUps::height;
 			height -= MtopUps::height;
 			select_max = height - 3;
 			box = createBox(x, y, width, height, Theme::c("proc_box"), true, "proc", "", 4);

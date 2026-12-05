@@ -31,6 +31,8 @@ tab-size = 4
 #include "btop_shared.hpp"
 #include "btop_menu.hpp"
 #include "btop_draw.hpp"
+#include "btop_theme.hpp"
+#include "mtop_speedtest.hpp"
 
 using namespace Tools;
 using namespace std::literals; // for operator""s
@@ -327,6 +329,14 @@ namespace Input {
 					Config::set("proc_filter", ""s);
 
 				else if (key.starts_with("mouse_")) {
+                    if (key == "mouse_scroll_up" or key == "mouse_scroll_down") {
+                        const auto& [col, line] = mouse_pos;
+                        if (MtopSpeedtest::contains(col, line)) {
+                            MtopSpeedtest::scroll(key == "mouse_scroll_down" ? 3 : -3);
+                            Runner::run("proc", no_update, true);
+                            return;
+                        }
+                    }
 					redraw = false;
 					const auto& [col, line] = mouse_pos;
 					const int y = (Config::getB("show_detailed") ? Proc::y + 8 : Proc::y);
