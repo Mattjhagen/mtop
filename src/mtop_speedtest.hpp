@@ -142,6 +142,12 @@ namespace MtopSpeedtest {
         scroll_offset = std::max(0, scroll_offset + delta);
     }
 
+    inline const char* speed_color(double mbps) {
+        if (mbps >= 75.0) return "cpu_start";
+        if (mbps >= 50.0) return "cpu_mid";
+        return "cpu_end";
+    }
+
     inline string draw(int x, int y, int width) {
         if (!height) return "";
         MtopSpeedtest::x = x;
@@ -168,8 +174,45 @@ namespace MtopSpeedtest {
              offset < static_cast<int>(samples.size()) && row < y + height - 1; ++offset) {
             const auto& item = samples[samples.size() - 1 - offset];
             const string time = local_time(item.timestamp);
-            line(time + "  " + format(item.download_mbps, 1) + "/" +
-                 format(item.upload_mbps, 1) + "  " + format(item.ping_ms, 1) + " ms");
+            const string download = format(item.download_mbps, 1);
+            const string upload = format(item.upload_mbps, 1);
+            const string ping = format(item.ping_ms, 1) + " ms";
+            std::vector<std::pair<string, string>> parts = {
+                {time + "  ", "main_fg"},
+                {download, speed_color(item.download_mbps)},
+                {"/", "main_fg"},
+                {upload, speed_color(item.upload_mbps)},
+                {"  " + ping, "main_fg"}
+            };
+            int remaining = std::max(0, width - 5);
+            out += Mv::to(row++, x + 2);
+            for (auto& [text, color] : parts) {
+                if (remaining <= 0) break;
+                if (static_cast<int>(text.size()) > remaining) text.resize(remaining);
+                out += Theme::c(color) + text + Theme::c("main_fg");
+                remaining -= static_cast<int>(text.size());
+            }
+        }
+
+        if (static_cast<int>(samples.size()) > visible_rows && visible_rows > 0) {
+            const int track_top = y + 2;
+            const int track_bottom = y + height - 3;
+            const int track_size = std::max(1, track_bottom - track_top + 1);
+            const int thumb_size = std::clamp(
+                track_size * visible_rows / static_cast<int>(samples.size()), 1, track_size);
+            const int travel = track_size - thumb_size;
+            const int thumb_start = track_top + (max_offset > 0
+                ? static_cast<int>(std::lround(static_cast<double>(scroll_offset) * travel / max_offset))
+                : 0);
+            out += Theme::c("main_fg") + Fx::b
+                + Mv::to(y + 1, x + width - 2) + Symbols::up
+                + Mv::to(y + height - 2, x + width - 2) + Symbols::down;
+            for (int track = 0; track < track_size; ++track) {
+                const int screen_row = track_top + track;
+                const bool thumb = screen_row >= thumb_start && screen_row < thumb_start + thumb_size;
+                out += Mv::to(screen_row, x + width - 2)
+                    + (thumb ? Theme::c("main_fg") + "█" : Theme::c("inactive_fg") + " ");
+            }
         }
         return out + Fx::reset;
     }
