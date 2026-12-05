@@ -59,10 +59,10 @@ namespace MtopSpeedtest {
     inline bool parse_json_line(const string& line, Sample& sample) {
         string stamp;
         if (!scalar(line, "recorded_at", stamp) && !scalar(line, "timestamp", stamp)) return false;
-        double download = 0, upload = 0, ping = 0;
-        if (!number(line, "download", download) || !number(line, "upload", upload)
-            || !number(line, "ping", ping)) return false;
-        if (download < 0 || upload < 0 || ping < 0) return false;
+        double download = 0, upload = 0, ping = -1;
+        if (!number(line, "download", download) || !number(line, "upload", upload)) return false;
+        if (!number(line, "ping", ping) || ping > 10'000) ping = -1;
+        if (download < 0 || upload < 0 || ping < -1) return false;
         sample = {stamp, download / 1'000'000.0, upload / 1'000'000.0, ping};
         return true;
     }
@@ -184,7 +184,7 @@ namespace MtopSpeedtest {
             const string time = local_time(item.timestamp);
             const string download = format(item.download_mbps, 1);
             const string upload = format(item.upload_mbps, 1);
-            const string ping = format(item.ping_ms, 1) + " ms";
+            const string ping = item.ping_ms >= 0 ? format(item.ping_ms, 1) + " ms" : "-- ms";
             std::vector<std::pair<string, string>> parts = {
                 {time + "  ", "main_fg"},
                 {download, download_color(item.download_mbps)},
